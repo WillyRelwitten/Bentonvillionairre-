@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚵 Bentonville MTB Millionaire</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;display=swap');
+        
+        :root {
+            --neon-green: #00ff9f;
+            --gold: #ffd700;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            font-family: 'Press Start 2P', system-ui, sans-serif;
+        }
+        
+        .game-font {
+            font-family: 'Press Start 2P', system-ui, sans-serif;
+        }
+        
+        .neon-text {
+            color: #00ff9f;
+            text-shadow: 0 0 10px #00ff9f, 0 0 20px #00ff9f;
+        }
+        
+        .gold-text {
+            color: #ffd700;
+            text-shadow: 0 0 10px #ffd700;
+        }
+        
+        .millionaire-btn {
+            transition: all 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .millionaire-btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 0 25px rgba(0, 255, 159, 0.5);
+        }
+        
+        .millionaire-btn:active {
+            transform: scale(0.98);
+        }
+        
+        .answer-btn {
+            background: #1f2937;
+            border: 3px solid #374151;
+            transition: all 0.15s ease;
+        }
+        
+        .answer-btn:hover {
+            background: #374151;
+            border-color: #00ff9f;
+            transform: translateX(5px);
+        }
+        
+        .answer-btn.correct {
+            background: #166534 !important;
+            border-color: #22c55e !important;
+            animation: correctPop 0.4s ease;
+        }
+        
+        .answer-btn.wrong {
+            background: #991b1b !important;
+            border-color: #ef4444 !important;
+            animation: wrongShake 0.4s ease;
+        }
+        
+        .prize-level {
+            transition: all 0.3s ease;
+        }
+        
+        .prize-level.current {
+            background: #1f2937;
+            border-left: 6px solid #ffd700;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+        }
+        
+        .prize-level.safe {
+            background: #166534;
+            border-left: 6px solid #22c55e;
+        }
+        
+        .question-box {
+            background: #111827;
+            border: 4px solid #374151;
+            box-shadow: 0 0 30px rgba(0, 255, 159, 0.1);
+        }
+        
+        .lifeline-btn {
+            background: #1f2937;
+            border: 2px solid #4b5563;
+            transition: all 0.2s ease;
+        }
+        
+        .lifeline-btn:hover:not(:disabled) {
+            border-color: #00ff9f;
+            background: #374151;
+            transform: scale(1.05);
+        }
+        
+        .lifeline-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        
+        .game-container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        
+        .retro-glow {
+            box-shadow: 0 0 20px rgba(0, 255, 159, 0.2),
+                        inset 0 0 20px rgba(0, 255, 159, 0.05);
+        }
+        
+        @keyframes correctPop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+        
+        .money {
+            font-variant-numeric: tabular-nums;
+        }
+        
+        .trail-bg {
+            background-image: 
+                linear-gradient(rgba(0, 255, 159, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 159, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        
+        .confetti {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            animation: confetti-fall 3s linear forwards;
+            z-index: 100;
+        }
+        
+        .modal {
+            animation: modalPop 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+    </style>
+</head>
+<body class="text-white min-h-screen trail-bg">
+    <!-- START SCREEN -->
+    <div id="start-screen" class="min-h-screen flex items-center justify-center p-4">
+        <div class="max-w-2xl w-full text-center">
+            <!-- Logo / Title -->
+            <div class="mb-8">
+                <div class="flex justify-center mb-4">
+                    <div class="w-24 h-24 bg-gradient-to-br from-emerald-400 to-cyan-400 rounded-full flex items-center justify-center shadow-2xl">
+                        <i class="fas fa-bicycle text-6xl text-black"></i>
+                    </div>
+                </div>
+                <h1 class="text-6xl md:text-7xl font-black tracking-tighter neon-text mb-2">BENTONVILLE</h1>
+                <h1 class="text-5xl md:text-6xl font-black tracking-tighter gold-text mb-4">MTB MILLIONAIRE</h1>
+                <p class="text-xl text-gray-400">Who Wants to Be a Million-Dollar Mountain Biker?</p>
+            </div>
+            
+            <div class="bg-gray-900/80 border-2 border-gray-700 rounded-2xl p-8 mb-8 retro-glow">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                    <div class="flex flex-col items-center p-4 bg-gray-800 rounded-xl">
+                        <i class="fas fa-question-circle text-3xl text-emerald-400 mb-2"></i>
+                        <div class="font-bold">15 QUESTIONS</div>
+                        <div class="text-xs text-gray-500">Climb the ladder</div>
+                    </div>
+                    <div class="flex flex-col items-center p-4 bg-gray-800 rounded-xl">
+                        <i class="fas fa-shield-alt text-3xl text-emerald-400 mb-2"></i>
+                        <div class="font-bold">3 LIFELINES</div>
+                        <div class="text-xs text-gray-500">50:50 • Audience • Friend</div>
+                    </div>
+                    <div class="flex flex-col items-center p-4 bg-gray-800 rounded-xl">
+                        <i class="fas fa-trophy text-3xl text-yellow-400 mb-2"></i>
+                        <div class="font-bold">$1,000,000</div>
+                        <div class="text-xs text-gray-500">Grand Prize</div>
+                    </div>
+                </div>
+            </div>
+            
+            <button onclick="startGame()" 
+                    class="millionaire-btn bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-600 hover:to-cyan-600 text-black font-black text-2xl px-16 py-5 rounded-2xl shadow-2xl flex items-center justify-center gap-4 mx-auto">
+                <i class="fas fa-play mr-3"></i>
+                <span>START THE RIDE</span>
+            </button>
+            
+            <p class="mt-6 text-xs text-gray-500">All questions based on real Bentonville, AR mountain biking history &amp; facts • 2026 Edition</p>
+        </div>
+    </div>
+    
+    <!-- GAME SCREEN -->
+    <div id="game-screen" class="hidden min-h-screen p-4">
+        <div class="game-container">
+            <!-- Top Bar -->
+            <div class="flex flex-col md:flex-row justify-between items-center mb-4 gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-3 bg-gray-900 border-2 border-gray-700 px-5 py-2 rounded-2xl">
+                        <i class="fas fa-bicycle text-emerald-400 text-2xl"></i>
+                        <div>
+                            <div class="text-xs text-gray-400">QUESTION</div>
+                            <div id="question-number" class="text-3xl font-black gold-text">1/15</div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-900 border-2 border-gray-700 px-5 py-2 rounded-2xl flex items-center gap-3">
+                        <div>
+                            <div class="text-xs text-gray-400">CURRENT WINNINGS</div>
+                            <div id="current-winnings" class="text-2xl font-black text-emerald-400 money">$0</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex gap-2">
+                    <!-- Lifelines -->
+                    <button id="lifeline-50" onclick="useLifeline(0)" 
+                            class="lifeline-btn flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-bold">
+                        <i class="fas fa-random"></i>
+                        <span class="hidden sm:inline">50:50</span>
+                    </button>
+                    
+                    <button id="lifeline-audience" onclick="useLifeline(1)" 
+                            class="lifeline-btn flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-bold">
+                        <i class="fas fa-users"></i>
+                        <span class="hidden sm:inline">Audience</span>
+                    </button>
+                    
+                    <button id="lifeline-friend" onclick="useLifeline(2)" 
+                            class="lifeline-btn flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-bold">
+                        <i class="fas fa-phone"></i>
+                        <span class="hidden sm:inline">Call Local</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Main Question Area -->
+                <div class="lg:col-span-8">
+                    <div class="question-box rounded-3xl p-8 md:p-10 mb-6">
+                        <div id="question-text" class="text-2xl md:text-3xl leading-tight font-bold min-h-[120px]">
+                            <!-- JS injected -->
+                        </div>
+                    </div>
+                    
+                    <!-- Answers -->
+                    <div id="answers-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Populated by JS -->
+                    </div>
+                    
+                    <div class="mt-6 flex justify-between items-center text-sm">
+                        <button onclick="walkAway()" 
+                                class="flex items-center gap-2 px-6 py-3 text-gray-400 hover:text-white transition-colors">
+                            <i class="fas fa-door-open"></i>
+                            <span>WALK AWAY</span>
+                        </button>
+                        
+                        <div id="fun-fact" class="hidden text-emerald-400 text-sm max-w-xs text-right italic">
+                            <!-- Fun fact after correct -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Prize Ladder -->
+                <div class="lg:col-span-4">
+                    <div class="bg-gray-900 border-2 border-gray-700 rounded-3xl p-5 h-full">
+                        <div class="flex items-center justify-between mb-4 px-2">
+                            <div class="font-bold text-sm tracking-widest text-gray-400">PRIZE LADDER</div>
+                            <i class="fas fa-tachometer-alt text-emerald-400"></i>
+                        </div>
+                        
+                        <div id="prize-ladder" class="space-y-1 text-sm">
+                            <!-- Populated by JS: 15 levels -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- GAME OVER / WIN MODAL -->
+    <div id="end-modal" class="hidden fixed inset-0 bg-black/90 flex items-center justify-center z-50 p-4">
+        <div class="modal bg-gray-900 border-4 border-gray-700 rounded-3xl max-w-lg w-full p-8 text-center">
+            <div id="end-icon" class="mx-auto w-20 h-20 flex items-center justify-center mb-6">
+                <!-- Dynamic icon -->
+            </div>
+            
+            <h2 id="end-title" class="text-4xl font-black mb-2"></h2>
+            <p id="end-subtitle" class="text-xl text-gray-400 mb-6"></p>
+            
+            <div class="bg-black/50 rounded-2xl p-6 mb-8">
+                <div class="text-sm text-gray-400">YOU WALKED AWAY WITH</div>
+                <div id="end-winnings" class="text-6xl font-black text-emerald-400 money"></div>
+            </div>
+            
+            <div class="flex flex-col sm:flex-row gap-4">
+                <button onclick="restartGame()" 
+                        class="flex-1 bg-emerald-500 hover:bg-emerald-600 text-black font-bold py-4 rounded-2xl flex items-center justify-center gap-3">
+                    <i class="fas fa-redo"></i>
+                    <span>PLAY AGAIN</span>
+                </button>
+                
+                <button onclick="shareScore()" 
+                        class="flex-1 border-2 border-gray-600 hover:bg-gray-800 text-white font-bold py-4 rounded-2xl flex items-center justify-center gap-3">
+                    <i class="fas fa-share-alt"></i>
+                    <span>SHARE</span>
+                </button>
+            </div>
+            
+            <p class="mt-6 text-xs text-gray-500">Thanks for riding the trails of Bentonville! 🚵‍♂️<br>Real facts • Real trails • Real fun</p>
+        </div>
+    </div>
+    
+    <!-- Lifeline Modals -->
+    <div id="audience-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-[60] p-4">
+        <div class="modal bg-gray-900 border-2 border-gray-700 rounded-3xl max-w-md w-full p-8">
+            <div class="flex justify-between items-start mb-6">
+                <div>
+                    <div class="font-bold text-xl">Ask the Audience</div>
+                    <div class="text-sm text-gray-400">What do Bentonville locals think?</div>
+                </div>
+                <button onclick="closeAudienceModal()" class="text-gray-400 hover:text-white"><i class="fas fa-times text-2xl"></i></button>
+            </div>
+            
+            <div id="audience-results" class="space-y-4">
+                <!-- Populated by JS -->
+            </div>
+            
+            <div class="mt-6 text-center text-xs text-gray-500">* Simulated poll of 1,000 virtual Bentonville riders</div>
+        </div>
+    </div>
+    
+    <div id="friend-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-[60] p-4">
+        <div class="modal bg-gray-900 border-2 border-gray-700 rounded-3xl max-w-md w-full p-8">
+            <div class="flex justify-between items-start mb-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 bg-emerald-900 rounded-full flex items-center justify-center">
+                        <i class="fas fa-user-tie text-2xl text-emerald-400"></i>
+                    </div>
+                    <div>
+                        <div class="font-bold">Calling Gary Vernon...</div>
+                        <div class="text-xs text-emerald-400">Walton Family Foundation Trail Guru</div>
+                    </div>
+                </div>
+                <button onclick="closeFriendModal()" class="text-gray-400 hover:text-white"><i class="fas fa-times text-2xl"></i></button>
+            </div>
+            
+            <div id="friend-message" class="bg-gray-800 border border-gray-700 rounded-2xl p-6 text-lg leading-snug min-h-[100px]">
+                <!-- JS message -->
+            </div>
+            
+            <div class="mt-4 text-center">
+                <div class="inline-flex items-center gap-2 text-xs bg-emerald-900/50 px-4 py-1 rounded-full">
+                    <i class="fas fa-check-circle text-emerald-400"></i>
+                    <span class="text-emerald-400">Call connected • 100% accurate hint</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Tailwind script
+        function initTailwind() {
+            document.documentElement.style.setProperty('--accent', '#00ff9f');
+        }
+        
+        // Game State
+        let currentQuestion = 0;
+        let currentWinnings = 0;
+        let safeWinnings = 0;
+        let lifelinesUsed = [false, false, false]; // 50:50, Audience, Friend
+        let gameActive = false;
+        let selectedAnswer = null;
+        
+        // Money ladder (classic Who Wants to Be a Millionaire style)
+        const moneyLadder = [
+            0, 100, 200, 300, 500, 1000, 
+            2000, 4000, 8000, 16000, 32000, 
+            64000, 125000, 250000, 500000, 1000000
+        ];
+        
+        const safeLevels = [5, 10, 15]; // After questions 5, 10, 15
+        
+        // 15 Questions - All accurate to Bentonville MTB facts (2026)
+        const questions = [
+            {
+                q: "What year did Bentonville's first singletrack mountain bike trails officially open?",
+                options: [
+                    "A) 2005 — The year Walmart went international",
+                    "B) 2007 — Just 5 miles on the north end of town",
+                    "C) 2010 — When Slaughter Pen really took off",
+                    "D) 2015 — The year of the big merger"
+                ],
+                correct: 1,
+                fact: "Those original 5 miles started the revolution that made Bentonville the MTB Capital of the World!"
+            },
+            {
+                q: "The original trail network near downtown Bentonville is named after what former local business?",
+                options: [
+                    "A) Coler — Named after a famous trail builder",
+                    "B) Slaughter Pen — From an old slaughterhouse in the valley",
+                    "C) Back 40 — Because it was 40 miles from everything",
+                    "D) Ozark Outpost — The first bike shop in town"
+                ],
+                correct: 1,
+                fact: "Slaughter Pen now has 23+ miles and connects directly to the Bentonville square via the All-American Trail."
+            },
+            {
+                q: "Which two grandsons of Walmart founder Sam Walton led the massive investment in Bentonville's trails?",
+                options: [
+                    "A) Rob and Lukas Walton",
+                    "B) Tom and Steuart Walton — Avid mountain bikers themselves",
+                    "C) Sam Jr. and John Walton",
+                    "D) Alice and Helen Walton"
+                ],
+                correct: 1,
+                fact: "Tom & Steuart didn't just write checks — they rode the trails and made sure they served the whole community."
+            },
+            {
+                q: "What 300-acre mountain bike preserve is located just a 5-minute bike ride from downtown Bentonville and features 'The Hub'?",
+                options: [
+                    "A) Slaughter Pen Mountain Bike Preserve",
+                    "B) Coler Mountain Bike Preserve — 17+ miles of world-class trails",
+                    "C) Blowing Springs Bike Park",
+                    "D) Little Sugar Trail System"
+                ],
+                correct: 1,
+                fact: "The Hub is a 20-foot steel & wood masterpiece that launches riders onto Fire Line, Cease & Desist, and Rock Solid."
+            },
+            {
+                q: "Bentonville is home base for which organization's U.S. National Mountain Bike Team?",
+                options: [
+                    "A) IMBA (International Mountain Bicycling Association)",
+                    "B) USA Cycling — Training ground for Olympians",
+                    "C) UCI World Cup Series",
+                    "D) NICA (National Interscholastic Cycling Association)"
+                ],
+                correct: 1,
+                fact: "Olympians like Christopher Blevins train here year-round thanks to the incredible trail network."
+            },
+            {
+                q: "Approximately how many miles of mountain bike trails run throughout the city of Bentonville?",
+                options: [
+                    "A) About 25 miles — Mostly in one park",
+                    "B) Over 80 miles — Connected urban singletrack paradise",
+                    "C) 150+ miles inside city limits",
+                    "D) Nearly 300 miles of pure singletrack"
+                ],
+                correct: 1,
+                fact: "Over 80 miles in the city alone, seamlessly linking to 400+ miles across Northwest Arkansas."
+            },
+            {
+                q: "What nonprofit was founded in 2009 to create a bicycle-friendly Bentonville and later merged with city tourism?",
+                options: [
+                    "A) OZ Trails NWA",
+                    "B) Bike Bentonville — The original grassroots organization",
+                    "C) Peel Compton Foundation",
+                    "D) Runway Group NWA"
+                ],
+                correct: 1,
+                fact: "In 2015 it merged with the City of Bentonville and Visit Bentonville to supercharge growth."
+            },
+            {
+                q: "The Walton Family Foundation donated over how much for trail construction in Northwest Arkansas from 2008–2018?",
+                options: [
+                    "A) $13 million (mostly paved paths)",
+                    "B) Over $74 million — Plus hundreds of millions more in total impact",
+                    "C) $5 million seed money only",
+                    "D) $200 million in one single check"
+                ],
+                correct: 1,
+                fact: "That investment turned a small town into the undisputed MTB Capital of the World."
+            },
+            {
+                q: "Which trail system is famous for its family-friendly 'All-American Trail' starting right near the Bentonville town square?",
+                options: [
+                    "A) Coler Mountain Bike Preserve",
+                    "B) Slaughter Pen — The heart of downtown riding",
+                    "C) The Hub at Coler",
+                    "D) Crystal Bridges Greenway"
+                ],
+                correct: 1,
+                fact: "You can literally ride from the square onto world-class singletrack in minutes."
+            },
+            {
+                q: "What iconic 20-foot structure at Coler launches riders down three thrilling downhill trails?",
+                options: [
+                    "A) The Summit Lookout",
+                    "B) The Hub — Steel & wood masterpiece with 3 launch lines",
+                    "C) The Rise Stairway",
+                    "D) Dragon Scales Drop"
+                ],
+                correct: 1,
+                fact: "Fire Line, Cease & Desist, and Rock Solid — choose your adventure from one spot."
+            },
+            {
+                q: "What annual event in Bentonville combines mountain biking and gravel racing on the famous trail systems?",
+                options: [
+                    "A) Tour de Bentonville",
+                    "B) Life Time Big Sugar Classic — Massive fall festival race",
+                    "C) Arkansas State MTB Championships",
+                    "D) Send It South (music + bikes)"
+                ],
+                correct: 1,
+                fact: "It's one of the biggest MTB/gravel events in the country and sells out fast every year."
+            },
+            {
+                q: "Who is the senior program officer at the Walton Family Foundation who has been key to building Bentonville's trails?",
+                options: [
+                    "A) Tom Walton (the rider)",
+                    "B) Gary Vernon — The man behind the master plan",
+                    "C) Steuart Walton",
+                    "D) Christopher Blevins (pro rider)"
+                ],
+                correct: 1,
+                fact: "Gary has worked with trail builders from around the world to make every mile special."
+            },
+            {
+                q: "In what year did Bike Bentonville merge with the City and Visit Bentonville to accelerate the bike movement?",
+                options: [
+                    "A) 2009 — The year it was founded",
+                    "B) 2012 — When the first big grants hit",
+                    "C) 2015 — The pivotal merger year",
+                    "D) 2020 — Post-Coler opening"
+                ],
+                correct: 2,
+                fact: "That merger supercharged resources and helped earn IMBA Silver Ride Center status."
+            },
+            {
+                q: "Which professional mountain biker and Olympian is closely associated with training in Bentonville?",
+                options: [
+                    "A) Nino Schurter (Swiss legend)",
+                    "B) Christopher Blevins — US National Team star",
+                    "C) Kate Courtney (former World Champion)",
+                    "D) Henrique Avancini (Brazilian XCO king)"
+                ],
+                correct: 1,
+                fact: "Blevins has called Bentonville's trails some of the best training grounds on the planet."
+            },
+            {
+                q: "Bentonville's trails connect to a larger Northwest Arkansas network of approximately how many miles?",
+                options: [
+                    "A) 100 miles total",
+                    "B) Over 400 miles — One of the largest systems in the U.S.",
+                    "C) 1,000+ miles of connected singletrack",
+                    "D) Just 150 miles in the whole region"
+                ],
+                correct: 1,
+                fact: "The full OZ Trails network keeps growing — new lift-served bike park opened in 2026!"
+            }
+        ];
+        
+        // Initialize prize ladder
+        function initPrizeLadder() {
+            const container = document.getElementById('prize-ladder');
+            container.innerHTML = '';
+            
+            // Reverse so highest at top
+            for (let i = 15; i >= 1; i--) {
+                const amount = moneyLadder[i];
+                const isSafe = safeLevels.includes(i);
+                const isCurrent = false;
+                
+                const div = document.createElement('div');
+                div.className = `prize-level flex items-center justify-between px-4 py-2.5 rounded-2xl text-sm ${isSafe ? 'safe' : ''}`;
+                div.id = `prize-${i}`;
+                
+                div.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-6 text-right font-mono text-xs text-gray-500">${i}</div>
+                        <div class="font-bold ${isSafe ? 'text-emerald-400' : 'text-white'}">$${amount.toLocaleString()}</div>
+                    </div>
+                    ${isSafe ? '<i class="fas fa-shield-alt text-emerald-400 text-xs"></i>' : ''}
+                `;
+                container.appendChild(div);
+            }
+        }
+        
+        function updatePrizeLadder(currentQ) {
+            // Reset all
+            for (let i = 1; i <= 15; i++) {
+                const el = document.getElementById(`prize-${i}`);
+                if (!el) continue;
+                
+                el.classList.remove('current', 'safe');
+                el.style.borderLeft = '';
+                
+                if (i === currentQ) {
+                    el.classList.add('current');
+                }
+                
+                if (safeLevels.includes(i) && currentQ > i) {
+                    el.classList.add('safe');
+                }
+            }
+            
+            // Highlight safe levels passed
+            safeLevels.forEach(level => {
+                const el = document.getElementById(`prize-${level}`);
+                if (el && currentQ > level) {
+                    el.classList.add('safe');
+                }
+            });
+        }
+        
+        function updateWinnings(amount) {
+            const el = document.getElementById('current-winnings');
+            el.textContent = '$' + amount.toLocaleString();
+            
+            // Pulse animation
+            el.style.transition = 'none';
+            el.style.transform = 'scale(1.3)';
+            setTimeout(() => {
+                el.style.transition = 'transform 0.3s ease';
+                el.style.transform = 'scale(1)';
+            }, 10);
+        }
+        
+        function startGame() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            
+            // Reset state
+            currentQuestion = 0;
+            currentWinnings = 0;
+            safeWinnings = 0;
+            lifelinesUsed = [false, false, false];
+            gameActive = true;
+            selectedAnswer = null;
+            
+            // Reset lifelines UI
+            document.getElementById('lifeline-50').disabled = false;
+            document.getElementById('lifeline-audience').disabled = false;
+            document.getElementById('lifeline-friend').disabled = false;
+            
+            document.getElementById('current-winnings').textContent = '$0';
+            
+            initPrizeLadder();
+            loadQuestion();
+        }
+        
+        function loadQuestion() {
+            if (currentQuestion >= questions.length) {
+                winGame();
+                return;
+            }
+            
+            const q = questions[currentQuestion];
+            document.getElementById('question-number').innerHTML = `${currentQuestion + 1}<span class="text-base text-gray-400">/15</span>`;
+            
+            document.getElementById('question-text').innerHTML = q.q;
+            
+            const container = document.getElementById('answers-container');
+            container.innerHTML = '';
+            
+            q.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = `answer-btn w-full text-left px-6 py-5 rounded-2xl font-medium flex items-start gap-4 text-lg`;
+                btn.innerHTML = `
+                    <div class="w-8 h-8 flex-shrink-0 mt-0.5 bg-gray-700 rounded-full flex items-center justify-center text-sm font-black">${String.fromCharCode(65 + index)}</div>
+                    <div class="flex-1">${option}</div>
+                `;
+                
+                btn.onclick = () => selectAnswer(index, btn);
+                container.appendChild(btn);
+            });
+            
+            // Update ladder
+            updatePrizeLadder(currentQuestion + 1);
+            
+            // Clear fun fact
+            document.getElementById('fun-fact').classList.add('hidden');
+            
+            // Reset selected
+            selectedAnswer = null;
+        }
+        
+        function selectAnswer(index, btnElement) {
+            if (!gameActive || selectedAnswer !== null) return;
+            
+            selectedAnswer = index;
+            const q = questions[currentQuestion];
+            const isCorrect = index === q.correct;
+            
+            // Disable all buttons
+            const allBtns = document.querySelectorAll('#answers-container button');
+            allBtns.forEach(b => b.disabled = true);
+            
+            // Highlight correct and selected
+            setTimeout(() => {
+                allBtns.forEach((b, i) => {
+                    if (i === q.correct) {
+                        b.classList.add('correct');
+                    } else if (i === index && !isCorrect) {
+                        b.classList.add('wrong');
+                    }
+                });
+                
+                if (isCorrect) {
+                    // Correct!
+                    currentWinnings = moneyLadder[currentQuestion + 1];
+                    updateWinnings(currentWinnings);
+                    
+                    // Update safe if applicable
+                    if (safeLevels.includes(currentQuestion + 1)) {
+                        safeWinnings = currentWinnings;
+                    }
+                    
+                    // Show fun fact
+                    const factEl = document.getElementById('fun-fact');
+                    factEl.innerHTML = `<i class="fas fa-lightbulb mr-1"></i> ${q.fact}`;
+                    factEl.classList.remove('hidden');
+                    
+                    // Next question after delay
+                    setTimeout(() => {
+                        if (gameActive) {
+                            currentQuestion++;
+                            loadQuestion();
+                        }
+                    }, 2800);
+                } else {
+                    // Wrong answer
+                    setTimeout(() => {
+                        endGame(false);
+                    }, 1600);
+                }
+            }, 600);
+        }
+        
+        function useLifeline(type) {
+            if (!gameActive || lifelinesUsed[type] || selectedAnswer !== null) return;
+            
+            const q = questions[currentQuestion];
+            const container = document.getElementById('answers-container');
+            const allBtns = container.querySelectorAll('button');
+            
+            lifelinesUsed[type] = true;
+            
+            if (type === 0) { // 50:50
+                document.getElementById('lifeline-50').disabled = true;
+                
+                // Find two wrong answers to remove
+                let wrongs = [];
+                for (let i = 0; i < 4; i++) {
+                    if (i !== q.correct) wrongs.push(i);
+                }
+                
+                // Randomly pick 2 to remove
+                wrongs.sort(() => 0.5 - Math.random());
+                const toRemove = wrongs.slice(0, 2);
+                
+                toRemove.forEach(idx => {
+                    allBtns[idx].style.opacity = '0.25';
+                    allBtns[idx].style.pointerEvents = 'none';
+                    allBtns[idx].innerHTML = allBtns[idx].innerHTML.replace(/<div class="flex-1">.*<\/div>/, '<div class="flex-1 text-gray-500 line-through">— Removed —</div>');
+                });
+                
+                // Toast
+                showToast("50:50 used! Two wrong answers removed.");
+            } 
+            else if (type === 1) { // Audience
+                document.getElementById('lifeline-audience').disabled = true;
+                showAudienceModal(q);
+            } 
+            else if (type === 2) { // Phone a Friend / Call Local
+                document.getElementById('lifeline-friend').disabled = true;
+                showFriendModal(q);
+            }
+        }
+        
+        function showAudienceModal(q) {
+            const modal = document.getElementById('audience-modal');
+            const resultsContainer = document.getElementById('audience-results');
+            resultsContainer.innerHTML = '';
+            
+            // Simulate realistic poll (correct gets highest %)
+            const correctPct = Math.floor(Math.random() * 25) + 55; // 55-80%
+            let remaining = 100 - correctPct;
+            
+            const percentages = [0, 0, 0, 0];
+            percentages[q.correct] = correctPct;
+            
+            // Distribute remaining to wrong answers somewhat evenly but not equal
+            const wrongIndices = [0,1,2,3].filter(i => i !== q.correct);
+            wrongIndices.forEach((idx, i) => {
+                if (i === wrongIndices.length - 1) {
+                    percentages[idx] = remaining;
+                } else {
+                    const share = Math.floor(remaining * (0.3 + Math.random() * 0.4));
+                    percentages[idx] = share;
+                    remaining -= share;
+                }
+            });
+            
+            percentages.forEach((pct, i) => {
+                const letter = String.fromCharCode(65 + i);
+                const isCorrect = i === q.correct;
+                
+                const bar = document.createElement('div');
+                bar.className = `flex items-center gap-3 ${isCorrect ? 'font-bold' : ''}`;
+                bar.innerHTML = `
+                    <div class="w-8 text-center font-mono text-sm">${letter}</div>
+                    <div class="flex-1 bg-gray-800 h-8 rounded-full overflow-hidden relative">
+                        <div class="h-full ${isCorrect ? 'bg-emerald-500' : 'bg-gray-600'} transition-all" style="width: ${pct}%"></div>
+                    </div>
+                    <div class="w-14 text-right font-mono text-sm">${pct}%</div>
+                `;
+                resultsContainer.appendChild(bar);
+            });
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        
+        function closeAudienceModal() {
+            const modal = document.getElementById('audience-modal');
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+        }
+        
+        function showFriendModal(q) {
+            const modal = document.getElementById('friend-modal');
+            const msgEl = document.getElementById('friend-message');
+            
+            const hints = [
+                "Hey, I've ridden every trail out here. The answer is definitely the one about " + q.options[q.correct].split('—')[0].trim() + ". Trust me, I built half these trails!",
+                "Listen, as someone who's been involved since the early days... it's " + String.fromCharCode(65 + q.correct) + ". No question. The community knows this one cold.",
+                "I just got off the trail at Coler. The correct choice is " + q.options[q.correct].split('—')[0].trim() + ". I've seen it with my own eyes hundreds of times.",
+                "From one rider to another — go with " + String.fromCharCode(65 + q.correct) + ". The Walton family and Gary Vernon made sure everyone knows this history."
+            ];
+            
+            msgEl.innerHTML = hints[Math.floor(Math.random() * hints.length)];
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        
+        function closeFriendModal() {
+            const modal = document.getElementById('friend-modal');
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+        }
+        
+        function walkAway() {
+            if (!gameActive || currentQuestion === 0) return;
+            
+            if (confirm("Are you sure you want to walk away with $" + currentWinnings.toLocaleString() + "?")) {
+                endGame(true);
+            }
+        }
+        
+        function endGame(walkedAway = false) {
+            gameActive = false;
+            
+            const modal = document.getElementById('end-modal');
+            const iconContainer = document.getElementById('end-icon');
+            const titleEl = document.getElementById('end-title');
+            const subtitleEl = document.getElementById('end-subtitle');
+            const winningsEl = document.getElementById('end-winnings');
+            
+            let finalAmount = walkedAway ? currentWinnings : safeWinnings;
+            
+            if (walkedAway) {
+                iconContainer.innerHTML = `<i class="fas fa-handshake text-6xl text-emerald-400"></i>`;
+                titleEl.textContent = "SMART RIDE!";
+                subtitleEl.textContent = "You walked away safely";
+                winningsEl.textContent = '$' + finalAmount.toLocaleString();
+                winningsEl.className = "text-6xl font-black text-emerald-400 money";
+            } else {
+                iconContainer.innerHTML = `<i class="fas fa-skull text-6xl text-red-500"></i>`;
+                titleEl.textContent = "GAME OVER";
+                subtitleEl.textContent = "You crashed on question " + (currentQuestion + 1);
+                winningsEl.textContent = '$' + finalAmount.toLocaleString();
+                winningsEl.className = "text-6xl font-black text-red-400 money";
+            }
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        
+        function winGame() {
+            gameActive = false;
+            
+            const modal = document.getElementById('end-modal');
+            const iconContainer = document.getElementById('end-icon');
+            const titleEl = document.getElementById('end-title');
+            const subtitleEl = document.getElementById('end-subtitle');
+            const winningsEl = document.getElementById('end-winnings');
+            
+            iconContainer.innerHTML = `<i class="fas fa-trophy text-6xl text-yellow-400"></i>`;
+            titleEl.innerHTML = `🏆 YOU DID IT! 🏆`;
+            subtitleEl.textContent = "You're a true Bentonville MTB Millionaire!";
+            winningsEl.textContent = '$1,000,000';
+            winningsEl.className = "text-6xl font-black text-yellow-400 money";
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            
+            // Launch confetti
+            launchConfetti();
+        }
+        
+        function launchConfetti() {
+            const colors = ['#00ff9f', '#ffd700', '#22c55e', '#eab308'];
+            const container = document.getElementById('end-modal');
+            
+            for (let i = 0; i < 80; i++) {
+                setTimeout(() => {
+                    const conf = document.createElement('div');
+                    conf.className = 'confetti';
+                    conf.style.left = Math.random() * 100 + 'vw';
+                    conf.style.top = '-20px';
+                    conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    conf.style.width = (Math.random() * 10 + 8) + 'px';
+                    conf.style.height = conf.style.width;
+                    conf.style.opacity = Math.random() + 0.6;
+                    conf.style.animationDuration = (Math.random() * 2 + 2.5) + 's';
+                    conf.style.transform = `rotate(${Math.random() * 360}deg)`;
+                    
+                    container.appendChild(conf);
+                    
+                    setTimeout(() => {
+                        if (conf.parentNode) conf.parentNode.removeChild(conf);
+                    }, 4500);
+                }, i * 8);
+            }
+        }
+        
+        function restartGame() {
+            document.getElementById('end-modal').classList.remove('flex');
+            document.getElementById('end-modal').classList.add('hidden');
+            
+            // Go back to start or directly restart?
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+        
+        function shareScore() {
+            const modal = document.getElementById('end-modal');
+            const winnings = document.getElementById('end-winnings').textContent;
+            
+            const text = `I just won ${winnings} riding the trails of Bentonville, AR in Bentonville MTB Millionaire! 🚵‍♂️ Who wants to be a million-dollar mountain biker?`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Bentonville MTB Millionaire',
+                    text: text
+                });
+            } else {
+                // Fallback: copy to clipboard
+                navigator.clipboard.writeText(text + " https://github.com/YOUR-USERNAME/bentonville-mtb-millionaire").then(() => {
+                    const origText = modal.querySelector('button:last-child span').textContent;
+                    const btn = modal.querySelector('button:last-child');
+                    btn.innerHTML = `<i class="fas fa-check"></i> <span>COPIED!</span>`;
+                    
+                    setTimeout(() => {
+                        btn.innerHTML = `<i class="fas fa-share-alt"></i> <span>SHARE</span>`;
+                        // Close modal after share
+                        modal.classList.remove('flex');
+                        modal.classList.add('hidden');
+                    }, 1800);
+                }).catch(() => {
+                    alert("Link copied! Paste it to your buddy: " + text);
+                    modal.classList.remove('flex');
+                    modal.classList.add('hidden');
+                });
+            }
+        }
+        
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = `fixed bottom-6 left-1/2 -translate-x-1/2 bg-gray-800 border border-emerald-500 text-white px-6 py-3 rounded-2xl shadow-2xl flex items-center gap-3 z-[70]`;
+            toast.innerHTML = `
+                <i class="fas fa-info-circle text-emerald-400"></i>
+                <span>${message}</span>
+            `;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.transition = 'all 0.4s ease';
+                toast.style.opacity = '0';
+                toast.style.transform = 'translate(-50%, 20px)';
+                setTimeout(() => toast.remove(), 400);
+            }, 2200);
+        }
+        
+        // Keyboard support
+        function initKeyboard() {
+            document.addEventListener('keydown', function(e) {
+                if (!gameActive) return;
+                
+                const container = document.getElementById('answers-container');
+                const buttons = container.querySelectorAll('button');
+                
+                if (e.key === '1' || e.key === 'a' || e.key === 'A') {
+                    if (buttons[0] && !buttons[0].disabled) buttons[0].click();
+                }
+                if (e.key === '2' || e.key === 'b' || e.key === 'B') {
+                    if (buttons[1] && !buttons[1].disabled) buttons[1].click();
+                }
+                if (e.key === '3' || e.key === 'c' || e.key === 'C') {
+                    if (buttons[2] && !buttons[2].disabled) buttons[2].click();
+                }
+                if (e.key === '4' || e.key === 'd' || e.key === 'D') {
+                    if (buttons[3] && !buttons[3].disabled) buttons[3].click();
+                }
+                
+                if (e.key.toLowerCase() === 'w' && currentQuestion > 0) {
+                    walkAway();
+                }
+            });
+            
+            // Easter egg: Konami code for instant $1M (for testing)
+            let konami = '';
+            document.addEventListener('keydown', function(e) {
+                konami += e.key;
+                if (konami.length > 10) konami = konami.slice(-10);
+                if (konami.includes('ArrowUpArrowUpArrowDownArrowDownArrowLeftArrowRightArrowLeftArrowRightba')) {
+                    if (gameActive) {
+                        currentWinnings = 1000000;
+                        winGame();
+                    }
+                    konami = '';
+                }
+            });
+        }
+        
+        // Boot everything
+        function bootApp() {
+            initTailwind();
+            initKeyboard();
+            
+            // Easter egg hint in console
+            console.log('%c[MTB Millionaire] Konami code unlocks instant win for testing 😉', 'color:#666');
+            
+            // Make sure start screen is visible
+            document.getElementById('start-screen').classList.remove('hidden');
+            document.getElementById('game-screen').classList.add('hidden');
+            
+            // Preload a fun tip
+            setTimeout(() => {
+                const startBtn = document.querySelector('#start-screen button');
+                if (startBtn) {
+                    startBtn.addEventListener('mouseenter', () => {
+                        startBtn.style.boxShadow = '0 0 40px rgba(16, 185, 129, 0.6)';
+                    });
+                    startBtn.addEventListener('mouseleave', () => {
+                        startBtn.style.boxShadow = '';
+                    });
+                }
+            }, 500);
+        }
+        
+        // Auto boot
+        window.onload = bootApp;
+    </script>
+</body>
+</html>
